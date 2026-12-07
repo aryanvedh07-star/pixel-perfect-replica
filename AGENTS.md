@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- AVENOR workspace tools run deterministic analysis locally in the browser; do not present their results as external AI or live web research.
+- The workspace keeps inputs in component state only and does not persist or transmit company data.
+
