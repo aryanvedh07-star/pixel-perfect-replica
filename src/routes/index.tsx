@@ -12,6 +12,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { IntelligenceOrb } from "@/components/avenor/intelligence-orb";
 import { SiteFooter } from "@/components/avenor/site-footer";
 import { SiteHeader } from "@/components/avenor/site-header";
@@ -94,45 +95,25 @@ function Index() {
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section className="relative mx-auto max-w-[90rem] px-5 pb-16 pt-32 sm:px-8 sm:pt-36 lg:px-12 lg:pb-20 lg:pt-40">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-4">
-            <div className="relative z-10 max-w-[46rem]">
-              <div className="eyebrow reveal-up">
-                <span className="size-1.5 rounded-full bg-foreground" />
-                AI operations intelligence
-              </div>
-              <h1 className="reveal-up delay-1 mt-7 font-display text-[clamp(3.4rem,6.4vw,6.9rem)] font-medium leading-[0.91] tracking-[-0.065em]">
-                <span className="block">Your business.</span>
-                <span className="block">Understood. Optimized.</span>
-                <span className="mt-1 block font-editorial font-normal italic tracking-[-0.035em]">In motion.</span>
-              </h1>
-              <p className="reveal-up delay-2 mt-8 max-w-[35rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                One intelligence layer to research markets, understand company data, draft communications, and identify operational risks.
-              </p>
-              <div className="reveal-up delay-3 mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link to="/workspace" search={{ tool: undefined }} className="button-primary">
-                  Launch AVENOR <ArrowUpRight className="size-4" strokeWidth={1.7} />
-                </Link>
-                <a href="#capabilities" className="button-secondary">
-                  Explore capabilities <ArrowDown className="size-4" strokeWidth={1.7} />
-                </a>
-              </div>
-              <div className="reveal-up delay-4 mt-10 flex items-center gap-3 text-xs text-muted-foreground">
-                <ShieldCheck className="size-4" strokeWidth={1.5} />
-                <span>Human judgment stays in the loop.</span>
-              </div>
-            </div>
-            <div className="relative -mx-3 lg:-mr-8 lg:ml-[-2rem]">
-              <IntelligenceOrb />
-            </div>
+        <section id="top" className="avenor-hero relative">
+          <div className="hero-heading relative z-10 mx-auto max-w-5xl px-5 text-center sm:px-8">
+            <div className="eyebrow reveal-up"><span className="size-1 rounded-full bg-foreground" /> AVENOR / BUSINESS INTELLIGENCE</div>
+            <h1 className="hero-title reveal-up delay-1 mt-5 font-display font-medium">
+              <span className="block">Your business. Understood.</span>
+              <span className="block">Optimized. <span className="font-editorial font-normal italic">In motion.</span></span>
+            </h1>
+            <p className="hero-description reveal-up delay-2 mx-auto mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
+              A clearer view of your company. A more considered next move.<br className="hidden sm:block" /> Research, analysis, communication, and control — together.
+            </p>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-y-5 border-y border-border py-5 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:grid-cols-3 lg:grid-cols-6">
-            <span className="text-foreground">One intelligence layer</span>
-            <span>Research</span>
-            <span>Understand</span>
-            <span>Draft</span>
-            <span>Detect</span>
-            <span>Govern</span>
+          <div className="hero-intelligence relative mx-auto"><IntelligenceOrb /></div>
+          <div className="hero-actions reveal-up delay-3 relative z-10 flex flex-wrap justify-center gap-3 px-5">
+            <Button asChild variant="enterprise" size="auto"><Link to="/workspace" search={{ tool: undefined }}>Launch AVENOR <ArrowUpRight className="size-4" strokeWidth={1.7} /></Link></Button>
+            <Button asChild variant="enterpriseOutline" size="auto"><a href="#capabilities">Explore capabilities <ArrowDown className="size-4" strokeWidth={1.7} /></a></Button>
+          </div>
+          <p className="reveal-up delay-4 mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-3.5" strokeWidth={1.5} /> Human judgment stays in the loop.</p>
+          <div className="hero-capability-strip mx-auto grid max-w-[90rem] grid-cols-3 gap-y-4 border-y border-border px-5 py-5 text-center text-[0.6rem] font-medium uppercase tracking-[0.12em] text-muted-foreground sm:grid-cols-6 sm:px-8 lg:px-12">
+            <span className="text-foreground">One intelligence layer</span><span>Research</span><span>Understand</span><span>Draft</span><span>Detect</span><span>Govern</span>
           </div>
         </section>
 
@@ -143,7 +124,7 @@ function Index() {
               <p className="mt-5 max-w-xs text-sm leading-6 text-muted-foreground">A connected operating picture, built from the information you choose to provide.</p>
             </div>
             <div>
-              <h2 className="max-w-[60rem] font-display text-[clamp(2.5rem,4.7vw,5rem)] font-medium leading-[1.03] tracking-[-0.05em]">
+              <h2 className="max-w-[60rem] font-display text-4xl sm:text-5xl xl:text-6xl font-medium leading-[1.03] tracking-normal">
                 Not another dashboard.<br />A reasoning layer for the work <span className="font-editorial font-normal italic">already happening.</span>
               </h2>
               <div className="mt-12 grid gap-8 border-t border-border pt-8 sm:grid-cols-3">
@@ -167,7 +148,7 @@ function Index() {
           <div className="grid gap-12 lg:grid-cols-[0.56fr_1.44fr] lg:gap-20">
             <div className="lg:sticky lg:top-16 lg:self-start">
               <span className="eyebrow">Five capabilities. One mind.</span>
-              <h2 className="mt-6 max-w-sm font-display text-4xl font-medium leading-[1.05] tracking-[-0.045em] sm:text-5xl">
+              <h2 className="mt-6 max-w-sm font-display text-4xl font-medium leading-[1.05] tracking-normal sm:text-5xl">
                 Intelligence that earns its place in the workflow.
               </h2>
               <p className="mt-6 max-w-sm text-sm leading-6 text-muted-foreground">
@@ -181,7 +162,7 @@ function Index() {
               {capabilities.map((capability) => {
                 const Icon = capability.icon;
                 return (
-                  <article key={capability.id} className="group border-b border-border py-8 transition-colors sm:py-10">
+                  <article key={capability.id} className="group border-b border-border py-8 transition-colors hover:bg-secondary/60 sm:py-10">
                     <div className="grid gap-6 sm:grid-cols-[3rem_1fr_auto] sm:gap-7">
                       <div className="flex items-center justify-between sm:block">
                         <span className="font-editorial text-lg italic text-muted-foreground">{capability.number}</span>
@@ -189,7 +170,7 @@ function Index() {
                       </div>
                       <div>
                         <p className="text-[0.65rem] font-medium uppercase tracking-[0.15em] text-muted-foreground">{capability.subtitle}</p>
-                        <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.035em] sm:text-3xl">{capability.title}</h3>
+                        <h3 className="mt-2 font-display text-2xl font-medium tracking-normal sm:text-3xl">{capability.title}</h3>
                         <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">{capability.description}</p>
                         <p className="mt-5 inline-flex items-center gap-2 text-xs text-muted-foreground">
                           <Check className="size-3.5" strokeWidth={1.6} /> {capability.note}
@@ -214,23 +195,23 @@ function Index() {
           </div>
         </section>
 
-        <section id="agentgate" className="scroll-mt-20 px-5 pb-24 sm:px-8 lg:px-12 lg:pb-36">
-          <div className="mx-auto max-w-[90rem] overflow-hidden rounded-2xl border border-border bg-secondary">
+        <section id="agentgate" className="scroll-mt-20 border-y border-border bg-secondary">
+          <div className="mx-auto max-w-[90rem]">
             <div className="grid lg:grid-cols-2">
               <div className="p-7 sm:p-12 lg:p-16">
                 <span className="eyebrow"><ShieldCheck className="size-3.5" /> AgentGate</span>
-                <h2 className="mt-7 max-w-lg font-display text-4xl font-medium leading-[1.04] tracking-[-0.05em] sm:text-5xl">
+                <h2 className="mt-7 max-w-lg font-display text-4xl font-medium leading-[1.04] tracking-normal sm:text-5xl">
                   Intelligence can propose. <span className="font-editorial font-normal italic">Policy decides.</span>
                 </h2>
                 <p className="mt-6 max-w-md text-sm leading-7 text-muted-foreground">
                   AgentGate places a visible checkpoint between an idea and its consequences. Low-risk analysis can proceed; external and destructive actions meet explicit boundaries.
                 </p>
-                <Link to="/workspace" search={{ tool: "gate" }} className="button-primary mt-8">
+                <Button asChild variant="enterprise" size="auto" className="mt-8"><Link to="/workspace" search={{ tool: "gate" }}>
                   Evaluate an action <ArrowUpRight className="size-4" />
-                </Link>
+                </Link></Button>
               </div>
               <div className="flex items-center border-t border-border p-7 sm:p-12 lg:border-l lg:border-t-0 lg:p-16">
-                <div className="w-full rounded-xl border border-border bg-background p-5 shadow-float sm:p-7">
+                <div className="w-full rounded-lg border border-border bg-background p-5 shadow-float sm:p-7">
                   <div className="flex items-center justify-between border-b border-border pb-5">
                     <span className="text-xs font-medium uppercase tracking-[0.15em]">Policy evaluation</span>
                     <span className="rounded-full bg-warning px-3 py-1 text-[0.65rem] font-medium text-warning-foreground">Review required</span>
@@ -264,7 +245,7 @@ function Index() {
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <span className="eyebrow">Operating principles</span>
-                <h2 className="mt-6 font-display text-4xl font-medium tracking-[-0.045em] sm:text-5xl">Clarity by design.</h2>
+                <h2 className="mt-6 font-display text-4xl font-medium tracking-normal sm:text-5xl">Clarity by design.</h2>
               </div>
               <p className="max-w-md text-sm leading-6 text-muted-foreground">No black-box theater. Just visible inputs, inspectable outputs, and deliberate next steps.</p>
             </div>
@@ -277,7 +258,7 @@ function Index() {
                 <div key={title} className="border-b border-border py-8 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0">
                   <Sparkles className="size-4 text-muted-foreground" strokeWidth={1.3} />
                   <p className="mt-8 font-editorial text-lg italic text-muted-foreground">0{index + 1}</p>
-                  <h3 className="mt-3 text-xl font-medium tracking-[-0.025em]">{title}</h3>
+                  <h3 className="mt-3 text-xl font-medium tracking-normal">{title}</h3>
                   <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">{text}</p>
                 </div>
               ))}
@@ -287,13 +268,13 @@ function Index() {
 
         <section className="mx-auto max-w-[90rem] px-5 py-24 text-center sm:px-8 lg:px-12 lg:py-36">
           <span className="eyebrow">Begin with your business</span>
-          <h2 className="mx-auto mt-7 max-w-4xl font-display text-[clamp(3rem,6vw,6rem)] font-medium leading-[0.98] tracking-[-0.06em]">
+          <h2 className="mx-auto mt-7 max-w-4xl font-display text-4xl sm:text-5xl xl:text-6xl font-medium leading-[0.98] tracking-normal">
             Put your business <span className="font-editorial font-normal italic">in motion.</span>
           </h2>
           <p className="mx-auto mt-7 max-w-lg text-base leading-7 text-muted-foreground">Start with a question, a document, or a single operational signal.</p>
-          <Link to="/workspace" search={{ tool: undefined }} className="button-primary mt-9">
+          <Button asChild variant="enterprise" size="auto" className="mt-9"><Link to="/workspace" search={{ tool: undefined }}>
             Launch AVENOR <ArrowUpRight className="size-4" />
-          </Link>
+          </Link></Button>
         </section>
       </main>
       <SiteFooter />

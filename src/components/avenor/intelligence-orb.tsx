@@ -27,6 +27,8 @@ export function IntelligenceOrb() {
       role="img"
     >
       <div className="stage-grid" aria-hidden="true" />
+      <div className="intelligence-axis axis-horizontal" aria-hidden="true" />
+      <div className="intelligence-axis axis-vertical" aria-hidden="true" />
       <div ref={stageRef} className="orb-parallax">
         <div className="orb-aura" aria-hidden="true" />
         <div className="orbital orbital-outer" aria-hidden="true" />
@@ -50,15 +52,15 @@ export function IntelligenceOrb() {
 
       <div className="float-card float-card-one">
         <span className="float-icon"><FileSearch className="size-3.5" strokeWidth={1.6} /></span>
-        <span><span className="float-label">Research</span><span className="float-value">Signals synthesized</span></span>
+        <span><span className="float-label">Research</span><span className="float-value">Evidence & context</span></span>
       </div>
       <div className="float-card float-card-two">
         <span className="float-icon"><Network className="size-3.5" strokeWidth={1.6} /></span>
-        <span><span className="float-label">Company Brain</span><span className="float-value">Context connected</span></span>
+        <span><span className="float-label">Company Brain</span><span className="float-value">Your source material</span></span>
       </div>
       <div className="float-card float-card-three">
         <span className="float-icon"><ShieldCheck className="size-3.5" strokeWidth={1.6} /></span>
-        <span><span className="float-label">AgentGate</span><span className="float-value">Policy evaluated</span></span>
+        <span><span className="float-label">AgentGate</span><span className="float-value">Human oversight</span></span>
       </div>
       <div className="float-glyph float-glyph-one" aria-hidden="true"><Mail className="size-4" strokeWidth={1.4} /></div>
       <div className="float-glyph float-glyph-two" aria-hidden="true"><Braces className="size-4" strokeWidth={1.4} /></div>

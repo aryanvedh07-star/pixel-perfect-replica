@@ -1,4 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { Brand } from "./brand";
 
@@ -16,9 +17,11 @@ export function SiteFooter() {
           <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm text-muted-foreground">
             <a className="transition-colors hover:text-foreground" href="#capabilities">Capabilities</a>
             <a className="transition-colors hover:text-foreground" href="#agentgate">AgentGate</a>
+            <a className="transition-colors hover:text-foreground" href="#principles">Principles</a>
             <Link className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground" to="/workspace" search={{ tool: undefined }}>
               Workspace <ArrowUpRight className="size-3.5" />
             </Link>
+            <Button asChild variant="outline" size="icon" className="rounded-full"><a href="#top" aria-label="Back to top" title="Back to top"><ArrowUp /></a></Button>
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

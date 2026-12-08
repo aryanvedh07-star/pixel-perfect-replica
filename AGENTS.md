@@ -33,4 +33,5 @@ use the editor.
 
 - AVENOR workspace tools run deterministic analysis locally in the browser; do not present their results as external AI or live web research.
 - The workspace keeps inputs in component state only and does not persist or transmit company data.
+- Homepage-only visual refinements reuse the shared Button variants and CSS intelligence visual; keep workspace behavior and server middleware independent to prevent presentation changes from altering local data handling.
 
