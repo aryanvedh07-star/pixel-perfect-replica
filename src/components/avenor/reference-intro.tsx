@@ -1,0 +1,104 @@
+import { useEffect, useRef } from "react";
+import referenceMarkup from "./reference-markup.html?raw";
+import referenceStyles from "./reference.css?raw";
+import scriptManifest from "./reference-scripts.json";
+
+interface ReferenceScript {
+  attributes: Record<string, string>;
+  text: string;
+}
+
+interface LenisInstance {
+  destroy: () => void;
+}
+
+interface ReferenceWindow extends Window {
+  ScrollTrigger?: {
+    getAll: () => Array<{ kill: () => void }>;
+  };
+}
+
+const scripts = scriptManifest as ReferenceScript[];
+
+export function ReferenceIntro() {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let cancelled = false;
+    let lenis: LenisInstance | undefined;
+    const referenceWindow = window as ReferenceWindow;
+    const html = document.documentElement;
+    const previousDomain = html.getAttribute("data-wf-domain");
+    const previousPage = html.getAttribute("data-wf-page");
+    const previousSite = html.getAttribute("data-wf-site");
+
+    html.setAttribute("data-wf-domain", "gsap-webflow-offbrand.webflow.io");
+    html.setAttribute("data-wf-page", "67fea42b19018db93e3fe13a");
+    html.setAttribute("data-wf-site", "67fea42b19018db93e3fe132");
+
+    const captureLenis = (event: Event) => {
+      lenis = (event as CustomEvent<{ lenis?: LenisInstance }>).detail?.lenis;
+    };
+    window.addEventListener("GSAPReady", captureLenis);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) root.classList.add("reference-reduced-motion");
+
+    async function initializeReference() {
+      if (reducedMotion) return;
+
+      for (const entry of scripts) {
+        if (cancelled) return;
+        const script = document.createElement("script");
+        const source = entry.attributes["src"];
+
+        for (const [name, value] of Object.entries(entry.attributes)) {
+          if (name !== "src") script.setAttribute(name, value);
+        }
+
+        if (source) {
+          await new Promise<void>((resolve, reject) => {
+            script.src = source;
+            script.async = false;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error(`Unable to load reference animation script: ${source}`));
+            root.appendChild(script);
+          });
+        } else {
+          script.textContent = entry.text;
+          root.appendChild(script);
+        }
+      }
+    }
+
+    initializeReference().catch((error: unknown) => {
+      if (!cancelled) console.error("AVENOR reference animation initialization failed", error);
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("GSAPReady", captureLenis);
+      lenis?.destroy();
+      referenceWindow.ScrollTrigger?.getAll().forEach((trigger) => trigger.kill());
+      html.classList.remove("lenis", "lenis-smooth", "lenis-scrolling");
+      document.body.classList.remove("lenis", "lenis-smooth", "lenis-scrolling");
+
+      if (previousDomain === null) html.removeAttribute("data-wf-domain");
+      else html.setAttribute("data-wf-domain", previousDomain);
+      if (previousPage === null) html.removeAttribute("data-wf-page");
+      else html.setAttribute("data-wf-page", previousPage);
+      if (previousSite === null) html.removeAttribute("data-wf-site");
+      else html.setAttribute("data-wf-site", previousSite);
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="reference-runtime">
+      <style>{referenceStyles}</style>
+      <div dangerouslySetInnerHTML={{ __html: referenceMarkup }} />
+    </div>
+  );
+}

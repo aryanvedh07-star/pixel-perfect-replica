@@ -13,5 +13,6 @@
 
 ## Original reference adaptation
 - [x] Inspect AVENOR, available uploads, and the matching workspace project for reference source
-- [ ] Adapt only the landing page using pristine original.html and its assets — blocked until the reference source is supplied
-- [ ] Verify reference animations, responsive layouts, and unchanged workspace entry after adaptation — blocked by missing reference source
+- [x] Recover the original public media, fonts, styles, and animation libraries omitted from the upload
+- [x] Adapt only the landing page using pristine original.html and its assets
+- [ ] Verify reference animations, responsive layouts, reduced motion, and unchanged workspace entry after adaptation
