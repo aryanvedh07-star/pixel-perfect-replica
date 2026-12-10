@@ -1,0 +1,32 @@
+/* Final AVENOR sizing and isolation, loaded after the recovered reference CSS. */
+.reference-runtime {
+  width: 100%;
+  overflow-x: clip;
+}
+.reference-runtime [data-start="hidden"] {
+  visibility: hidden;
+}
+.font-c.hero-text {
+  font-size: min(7.5vw, 7.5rem) !important;
+}
+.main-he-span {
+  white-space: nowrap;
+}
+.comp.toggle-w {
+  top: 0;
+}
+.w-webflow-badge {
+  display: none !important;
+}
+
+@media (max-width: 599px) {
+  .font-c.hero-text {
+    font-size: clamp(1.5rem, 7vw, 4.5rem) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reference-runtime [data-start="hidden"] {
+    visibility: visible !important;
+  }
+}

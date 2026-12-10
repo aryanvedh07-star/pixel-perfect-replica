@@ -15,4 +15,12 @@
 - [x] Inspect AVENOR, available uploads, and the matching workspace project for reference source
 - [x] Recover the original public media, fonts, styles, and animation libraries omitted from the upload
 - [x] Adapt only the landing page using pristine original.html and its assets
-- [ ] Verify reference animations, responsive layouts, reduced motion, and unchanged workspace entry after adaptation
+- [x] Verify reference animations, responsive layouts, reduced motion, and unchanged workspace entry after adaptation
+
+## Authentication and live backend brief
+- [x] Reinspect routes, API configuration, authentication, backend contract, and available non-secret configuration
+- [x] Diagnose existing working features, disconnected UI, request payloads, and performance issues before changing integrations
+- [ ] Connect supported workspace features to the real backend — blocked because the supplied Render URL serves Streamlit HTML, not the documented JSON API
+- [ ] Preserve or connect the existing Supabase authentication flow and protect workspace access — user is connecting the project in Settings
+- [ ] Verify sign-in, protected requests, all five API flows, failures, and measured request timing against real services
+- [ ] Report passed, failed, and blocked verification separately without claiming unrun live-backend tests

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import referenceMarkup from "./reference-markup.html?raw";
 import referenceStyles from "./reference.css?raw";
+import referenceOverrides from "./reference-overrides.css?raw";
 import scriptManifest from "./reference-scripts.json";
 
 interface ReferenceScript {
@@ -47,7 +48,7 @@ export function ReferenceIntro() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) root.classList.add("reference-reduced-motion");
 
-    async function initializeReference() {
+    async function initializeReference(container: HTMLDivElement) {
       if (reducedMotion) return;
 
       for (const entry of scripts) {
@@ -65,16 +66,16 @@ export function ReferenceIntro() {
             script.async = false;
             script.onload = () => resolve();
             script.onerror = () => reject(new Error(`Unable to load reference animation script: ${source}`));
-            root.appendChild(script);
+            container.appendChild(script);
           });
         } else {
           script.textContent = entry.text;
-          root.appendChild(script);
+          container.appendChild(script);
         }
       }
     }
 
-    initializeReference().catch((error: unknown) => {
+    initializeReference(root).catch((error: unknown) => {
       if (!cancelled) console.error("AVENOR reference animation initialization failed", error);
     });
 
@@ -97,7 +98,7 @@ export function ReferenceIntro() {
 
   return (
     <div ref={rootRef} className="reference-runtime">
-      <style>{referenceStyles}</style>
+      <style>{referenceStyles + referenceOverrides}</style>
       <div dangerouslySetInnerHTML={{ __html: referenceMarkup }} />
     </div>
   );
