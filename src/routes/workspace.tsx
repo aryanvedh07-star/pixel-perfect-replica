@@ -10,6 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Brand } from "@/components/avenor/brand";
+import { ConnectionStatus } from "@/components/avenor/connection-status";
+import { Button } from "@/components/ui/button";
 import {
   AgentGateTool,
   CompanyBrainTool,
@@ -61,7 +63,8 @@ function Workspace() {
   const { tool } = Route.useSearch();
   const navigate = useNavigate({ from: "/workspace" });
   const activeId = tool ?? "brain";
-  const activeTool = tools.find((item) => item.id === activeId) ?? tools[0]!;
+  const activeTool = tools.find((item) => item.id === activeId);
+  if (!activeTool) return null;
 
   function renderTool() {
     switch (activeId) {
@@ -88,8 +91,10 @@ function Workspace() {
             const Icon = item.icon;
             const active = item.id === activeId;
             return (
-              <button
+              <Button
                 key={item.id}
+                variant="ghost"
+                size="auto"
                 type="button"
                 aria-current={active ? "page" : undefined}
                 onClick={() => void navigate({ search: { tool: item.id }, replace: true })}
@@ -99,7 +104,7 @@ function Workspace() {
                 )}
               >
                 <Icon className="size-4" strokeWidth={1.5} /> {item.name}
-              </button>
+              </Button>
             );
           })}
         </nav>
@@ -123,6 +128,7 @@ function Workspace() {
               <span className="size-1.5 rounded-full bg-success-foreground" /> Local mode
             </span>
           </div>
+          <ConnectionStatus />
           <div className="py-8 lg:py-10">
             <div className="max-w-3xl rounded-xl border border-border bg-card p-5 sm:p-7 lg:p-9">
               {renderTool()}

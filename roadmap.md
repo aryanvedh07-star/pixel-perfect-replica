@@ -24,3 +24,11 @@
 - [ ] Preserve or connect the existing Supabase authentication flow and protect workspace access — user is connecting the project in Settings
 - [ ] Verify sign-in, protected requests, all five API flows, failures, and measured request timing against real services — blocked by the missing JSON API and pending authentication connection
 - [x] Report passed, failed, and blocked verification separately without claiming unrun live-backend tests
+
+## Complete product integration and finishing
+- [x] Inspect current application, deployed API documentation, and available authentication configuration
+- [ ] Add a centralized, configurable API transport with strict JSON and error handling
+- [ ] Add an explicit connection/configuration status and retry check without replacing local tools
+- [ ] Connect authentication and five live modules — blocked by absent authentication connection and unavailable API contracts
+- [ ] Test the transport, existing tool flows, entry flow, and responsive connection status
+- [ ] Update the verification report with actual results and exact remaining actions

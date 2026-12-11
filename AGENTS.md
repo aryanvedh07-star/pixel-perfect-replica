@@ -34,4 +34,6 @@ use the editor.
 - AVENOR workspace tools run deterministic analysis locally in the browser; do not present their results as external AI or live web research.
 - The workspace keeps inputs in component state only and does not persist or transmit company data.
 - The homepage renders the supplied reference through raw markup/styles and a post-hydration script manifest; this preserves its GSAP scenes without executing scripts during SSR or changing workspace behavior and server middleware.
+- Use src/lib/avenor-api.ts for browser API transport; require explicit response parsers and verified endpoint contracts before connecting live modules to avoid treating HTML or guessed payloads as successful AI results.
+- Keep connection diagnostics separate from local tool execution; health checks send no company input and must never be presented as authentication or module verification.
 
