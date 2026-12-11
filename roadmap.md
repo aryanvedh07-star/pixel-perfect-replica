@@ -22,5 +22,5 @@
 - [x] Diagnose existing working features, disconnected UI, request payloads, and performance issues before changing integrations
 - [ ] Connect supported workspace features to the real backend — blocked because the supplied Render URL serves Streamlit HTML, not the documented JSON API
 - [ ] Preserve or connect the existing Supabase authentication flow and protect workspace access — user is connecting the project in Settings
-- [ ] Verify sign-in, protected requests, all five API flows, failures, and measured request timing against real services
-- [ ] Report passed, failed, and blocked verification separately without claiming unrun live-backend tests
+- [ ] Verify sign-in, protected requests, all five API flows, failures, and measured request timing against real services — blocked by the missing JSON API and pending authentication connection
+- [x] Report passed, failed, and blocked verification separately without claiming unrun live-backend tests
