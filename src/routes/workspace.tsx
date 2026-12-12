@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { Brand } from "@/components/avenor/brand";
 import { ConnectionStatus } from "@/components/avenor/connection-status";
+import { AuthPanel } from "@/components/avenor/auth-panel";
+import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import {
   AgentGateTool,
@@ -62,6 +64,7 @@ export const Route = createFileRoute("/workspace")({
 function Workspace() {
   const { tool } = Route.useSearch();
   const navigate = useNavigate({ from: "/workspace" });
+  const { session, user, loading, signOut } = useAuth();
   const activeId = tool ?? "brain";
   const activeTool = tools.find((item) => item.id === activeId);
   if (!activeTool) return null;
@@ -125,15 +128,28 @@ function Workspace() {
               <p className="mt-3 text-sm leading-6 text-muted-foreground">{activeTool.description}</p>
             </div>
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[0.65rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-success-foreground" /> Local mode
+              <span className="size-1.5 rounded-full bg-success-foreground" /> {session ? "Live mode" : "Local mode"}
             </span>
           </div>
           <ConnectionStatus />
           <div className="py-8 lg:py-10">
-            <div className="max-w-3xl rounded-xl border border-border bg-card p-5 sm:p-7 lg:p-9">
-              {renderTool()}
-            </div>
-            <p className="mt-5 max-w-3xl text-[0.68rem] leading-5 text-muted-foreground lg:hidden">Local session. Inputs are processed in this browser and are not saved or transmitted.</p>
+            {loading ? (
+              <div className="max-w-3xl rounded-xl border border-border bg-card p-5 sm:p-7 lg:p-9">
+                <p className="text-sm text-muted-foreground">Checking your session…</p>
+              </div>
+            ) : !session ? (
+              <AuthPanel />
+            ) : (
+              <div className="max-w-3xl rounded-xl border border-border bg-card p-5 sm:p-7 lg:p-9">
+                {renderTool()}
+              </div>
+            )}
+            {session && (
+              <div className="mt-5 flex max-w-3xl flex-wrap items-center justify-between gap-3">
+                <p className="text-[0.68rem] leading-5 text-muted-foreground">Signed in as {user?.email}</p>
+                <button type="button" className="text-xs font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground" onClick={() => void signOut()}>Sign out</button>
+              </div>
+            )}
           </div>
         </div>
       </main>

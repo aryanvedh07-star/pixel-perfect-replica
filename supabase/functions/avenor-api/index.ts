@@ -121,6 +121,7 @@ Deno.serve(async (req: Request) => {
       const result = await runAi(
         "You are AVENOR AgentGate, a policy simulation. Evaluate the proposed agent action against the supplied policy document. Reply with exactly one line starting with DECISION: ALLOW, DECISION: REVIEW, or DECISION: BLOCK, then a short reason. Never claim to control live external agents; always note this is a simulation.",
         `Proposed action: ${action}\n\nPolicy document:\n"""\n${policies || "No policy supplied; apply conservative defaults (external communication needs review; destructive or financial operations are blocked)."}\n"""`,
+        () => JSON.stringify(localAgentGate(action, policies)),
       );
       const fallback = localAgentGate(action, policies);
       let decision: "allow" | "review" | "block" = fallback.decision;

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_API_BASE_URL, requestApi, resolveApiBaseUrl } from "@/lib/avenor-api";
+import { requestApi, resolveApiBaseUrl } from "@/lib/avenor-api";
 
 const parse = (value: unknown) => value;
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("AVENOR API configuration", () => {
-  it("defaults to the supplied deployment", () => {
-    expect(resolveApiBaseUrl()).toBe("https://opspilot-ai-v2-test.onrender.com");
+  it("defaults to the deployed workspace API", () => {
+    expect(resolveApiBaseUrl()).toBe(resolveApiBaseUrl(import.meta.env.VITE_SUPABASE_URL + "/functions/v1/avenor-api"));
   });
   it("supports the requested local development address", () => {
     expect(resolveApiBaseUrl("http://127.0.0.1:8000/")).toBe("http://127.0.0.1:8000");
@@ -27,7 +27,7 @@ describe("AVENOR API transport (isolated tests, not live integration)", () => {
     const fetch = vi.fn().mockResolvedValue(new Response('{"id":"test-only"}', { headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetch);
     await requestApi("/api/me", { parse, accessToken: "test-only-token" });
-    expect(fetch).toHaveBeenCalledWith(`${DEFAULT_API_BASE_URL}/api/me`, expect.objectContaining({ credentials: "omit" }));
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/api/me"), expect.objectContaining({ credentials: "omit" }));
     const init = fetch.mock.calls[0]?.[1] as RequestInit | undefined;
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-only-token");
   });

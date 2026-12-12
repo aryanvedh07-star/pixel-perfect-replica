@@ -1,24 +1,48 @@
-# Pixel-Perfect Replica
+# AVENOR
 
-Implement exactly the screenshot and nothing else
+Premium AI business operations workspace: a GSAP-animated landing page leading to a
+workspace with five server-backed modules — Company Brain, Research, Financial
+Intelligence, Email Drafts, and AgentGate (policy simulation).
 
-This project was built with [Lovable](https://lovable.dev).
+## Architecture
 
-## Build with Lovable
+- **Frontend**: Vite + React (TanStack Router/Start), premium monochrome design, GSAP
+  reference animations on the homepage with a 5-second visibility failsafe.
+- **Authentication**: Supabase email/password (`src/lib/auth-context.tsx`). Sessions
+  persist in the browser; the workspace requires sign-in to use the live modules.
+- **Database**: Supabase `profiles` table (owner-scoped RLS, auto-created at signup via
+  trigger). See `supabase/migrations/`.
+- **Backend**: one Supabase Edge Function (`supabase/functions/avenor-api`) serving:
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/71ea9634-5fe9-44ff-8cc6-97cde7a5f7fd).
+  | Route | Method | Purpose |
+  | --- | --- | --- |
+  | `/health` | GET | JSON health check (public) |
+  | `/api/me` | GET | Session + profile (authenticated) |
+  | `/api/company-brain/ask` | POST | Answer grounded in supplied context |
+  | `/api/research` | POST | Structured analysis of supplied context |
+  | `/api/financial/check-csv` | POST | Validate CSV, detect duplicate transactions |
+  | `/api/email-drafts` | POST | Generate editable draft (never sends) |
+  | `/api/agentgate/evaluate` | POST | Policy simulation: allow / review / block |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+  All module routes verify the Supabase JWT from the `Authorization: Bearer` header.
+  AI generation uses the Lovable AI gateway via the server-only `LOVABLE_API_KEY`
+  secret; if no key is configured, deterministic server-side analyzers run and every
+  response honestly labels its `provider` (`gateway` or `local`).
 
-## Development
+- **API client**: `src/lib/avenor-api.ts` — typed request/response validation, bounded
+  timeouts, distinct error classes; points at the deployed function URL.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Local development
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
 ```
+bun install
+bun run dev      # dev server
+bun run test     # vitest suite
+bun run build    # production build
+```
+
+## Security notes
+
+- Only the anon key is in browser code; the service role key and AI key stay server-side.
+- Company inputs are validated, size-bounded (500 KB), and never persisted.
+- Database errors are never surfaced raw to the UI.

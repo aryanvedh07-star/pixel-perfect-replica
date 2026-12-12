@@ -7,7 +7,7 @@ export class ApiError extends Error {
   }
 }
 
-export function resolveApiBaseUrl(value: string = functionsBaseUrl()): string {
+export function resolveApiBaseUrl(value: string = functionsBaseUrl): string {
   try {
     const url = new URL(value.trim());
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -19,7 +19,7 @@ export function resolveApiBaseUrl(value: string = functionsBaseUrl()): string {
 }
 
 export function configuredApiBaseUrl(): string {
-  return resolveApiBaseUrl();
+  return functionsBaseUrl;
 }
 
 export type ApiPath =
