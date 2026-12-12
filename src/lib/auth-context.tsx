@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "./supabase-client";
+import { authConfigError, supabase, supabaseConfigured } from "./supabase-client";
 
 interface AuthState {
   session: Session | null;
@@ -28,10 +28,14 @@ function mapAuthError(code: string | undefined): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [error, setError] = useState(authConfigError);
 
   useEffect(() => {
+    // Without Supabase configuration the app still renders; sign-in reports the
+    // missing configuration instead of crashing the page.
+    if (!supabase) { setLoading(false); return; }
+
     supabase.auth.getSession()
       .then(({ data }) => setSession(data.session))
       .catch(() => setSession(null))
@@ -50,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     error,
     clearError: () => setError(""),
     async signUp(email, password, companyName) {
+      if (!supabase) { setError(authConfigError); return false; }
       setError("");
       setLoading(true);
       try {
@@ -72,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     async signIn(email, password) {
+      if (!supabase) { setError(authConfigError); return false; }
       setError("");
       setLoading(true);
       try {
@@ -87,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     async signOut() {
-      await supabase.auth.signOut();
+      await supabase?.auth.signOut();
       setSession(null);
     },
   }), [session, loading, error]);

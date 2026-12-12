@@ -1,4 +1,4 @@
-import { functionsBaseUrl } from "./supabase-client";
+import { apiBaseUrl } from "./supabase-client";
 
 export class ApiError extends Error {
   constructor(message: string, public readonly code: "configuration" | "unauthorized" | "network" | "timeout" | "http" | "contract", public readonly status?: number) {
@@ -7,7 +7,13 @@ export class ApiError extends Error {
   }
 }
 
-export function resolveApiBaseUrl(value: string = functionsBaseUrl): string {
+export function resolveApiBaseUrl(value: string = apiBaseUrl): string {
+  if (!value?.trim()) {
+    throw new ApiError(
+      "The API address is not configured. Set VITE_AVENOR_API_URL to the deployed AVENOR server URL, then reload.",
+      "configuration",
+    );
+  }
   try {
     const url = new URL(value.trim());
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -19,7 +25,7 @@ export function resolveApiBaseUrl(value: string = functionsBaseUrl): string {
 }
 
 export function configuredApiBaseUrl(): string {
-  return functionsBaseUrl;
+  return resolveApiBaseUrl(apiBaseUrl);
 }
 
 export type ApiPath =
@@ -64,6 +70,9 @@ export async function requestApi<T>(path: ApiPath, options: RequestOptions<T>): 
     });
     if (response.status === 401) throw new ApiError("Your session was rejected or has expired. Sign in again.", "unauthorized", 401);
     if (!response.ok) {
+      // The API reports a specific reason; prefer it over a generic status text.
+      const reported = await readReportedError(response);
+      if (reported) throw new ApiError(reported, "http", response.status);
       const message = response.status === 400 ? "The request was rejected. Check the submitted inputs."
         : response.status === 403 ? "Your account does not have permission for this request."
         : response.status === 413 ? "The submitted data is too large."
@@ -86,6 +95,18 @@ export async function requestApi<T>(path: ApiPath, options: RequestOptions<T>): 
     throw new ApiError("The API could not be reached. Check your connection and try again.", "network");
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function readReportedError(response: Response): Promise<string> {
+  try {
+    if (!/\bapplication\/(?:[\w.-]+\+)?json\b/i.test(response.headers.get("content-type") ?? "")) return "";
+    const value = (await response.json()) as Record<string, unknown>;
+    const error = value["error"] as Record<string, unknown> | undefined;
+    const message = typeof error?.["message"] === "string" ? error["message"] : "";
+    return message.trim().slice(0, 300);
+  } catch {
+    return "";
   }
 }
 
