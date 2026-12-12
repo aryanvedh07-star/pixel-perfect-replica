@@ -112,7 +112,7 @@ export function ReferenceIntro() {
           // A CDN library only has to be fetched and executed once per document;
           // re-appending it after a route remount would re-run its top level code.
           if (document.querySelector(`script[data-avenor-anim="${source}"]`)) continue;
-          script.dataset.avenorAnim = source;
+          script.dataset["avenorAnim"] = source;
           await new Promise<void>((resolve, reject) => {
             script.src = source;
             script.async = false;
