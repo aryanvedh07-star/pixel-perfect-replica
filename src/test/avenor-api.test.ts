@@ -5,8 +5,8 @@ const parse = (value: unknown) => value;
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("AVENOR API configuration", () => {
-  it("defaults to the deployed workspace API", () => {
-    expect(resolveApiBaseUrl()).toBe(resolveApiBaseUrl(import.meta.env.VITE_SUPABASE_URL + "/functions/v1/avenor-api"));
+  it("defaults to the AVENOR server API address", () => {
+    expect(resolveApiBaseUrl()).toBe(resolveApiBaseUrl(apiBaseUrl));
   });
   it("supports the requested local development address", () => {
     expect(resolveApiBaseUrl("http://127.0.0.1:8000/")).toBe("http://127.0.0.1:8000");

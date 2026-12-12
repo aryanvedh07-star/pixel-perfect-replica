@@ -335,9 +335,11 @@ const actionPresets = [
   { value: "Delete the archived customer records from the database.", label: "Delete business data" },
 ];
 
+const DEFAULT_AGENT_ACTION = "Send the finished proposal document to the customer by email.";
+
 export function AgentGateTool() {
   const { run, loading, error, setError } = useLiveRequest();
-  const [action, setAction] = useState(actionPresets[2].value);
+  const [action, setAction] = useState(DEFAULT_AGENT_ACTION);
   const [policies, setPolicies] = useState("");
   const [result, setResult] = useState<GateResult | null>(null);
 
