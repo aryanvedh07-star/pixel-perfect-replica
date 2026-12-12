@@ -81,3 +81,30 @@ The workspace route, local analysis logic, and server middleware were preserved.
 - Backend authentication must verify tokens issued by the connected authentication project and enforce access to company data.
 - Requested profiles need an owner-scoped table linked to authenticated users with deletion cascade, automatic creation at signup, and owner read/update policies. Roles belong separately if later needed; no roles or privileged permissions were invented.
 - Until those dependencies are available, the workspace intentionally remains explicitly **local and unprotected**, not an authenticated production application. Existing tools have not been removed or represented as live AI.
+
+## Server, SSR rendering and current verification — 12 December 2026
+
+### A. What now exists in this repository
+- **Node API server** (`server/`): `server/index.mjs` binds `0.0.0.0:$PORT` and serves the API and the built client from one process. `server/app.mjs` routes `/health`, `/api/me`, `/api/company-brain/ask`, `/api/research`, `/api/financial/check-csv`, `/api/email-drafts`, and `/api/agentgate/evaluate`; `server/validators.mjs` holds the request/response schemas; `server/auth.mjs` verifies the Supabase access token; `server/analysis.mjs` and `server/ai.mjs` produce results.
+- **Honest provider labelling**: every module response reports `provider`. With `OPENAI_API_KEY` or `LOVABLE_API_KEY` set, the configured model answers; without a key the deterministic analyzers run and say so. Research never claims live web retrieval, Financial Intelligence reports duplicate *evidence* and never calls it confirmed loss, Email Drafts never claims a send, and AgentGate returns `ALLOW` / `REVIEW` / `BLOCK` as policy simulation only.
+- **Server-side rendering**: the build emits `dist/server/server.js` plus hashed client assets. Page requests are rendered through that entry instead of a client-only shell, so the HTML the browser receives matches what React hydrates. The landing page keeps its recovered GSAP markup and the 5-second visibility failsafe; the workspace keeps its deep links (`/workspace?tool=…`).
+- **Homepage hydration fix**: the connection panel resolved the API base address during render, which only exists in the browser and produced a text mismatch on every workspace route. It now resolves after mount, so `/`, `/workspace`, and every module deep link hydrate cleanly.
+
+### B. Checks that actually passed
+- `npm run test:api` — 21 server tests across `/health`, authentication (missing token, invalid token, valid profile, unconfigured auth → 503), all five module routes, validation errors, and the HTTP surface (404/405, server-rendered deep link).
+- `npm test` — 28 Vitest tests (transport/configuration, local tools, routing, entry links).
+- `npx tsc --noEmit` and `npm run build` (client + SSR bundles).
+- Browser route checks: `/`, `/workspace`, `/workspace?tool=research`, `/workspace?tool=gate` — page loads, expected text visible, no page errors, no hydration warnings.
+- Browser interaction: the workspace shows the sign-in gate and, without browser auth configuration, reports the missing `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` message instead of failing silently.
+- Dependency scan: 0 known high/critical advisories after adding `ws >= 8.23.0` and `minimatch >= 11.0.10` overrides (both lockfiles regenerated).
+
+### C. Not verified here
+- Live sign-up, sign-in, session persistence and authenticated module calls: no Supabase project is connected in this checkout, so no real token exists to exchange. The API's rejection paths are covered by tests; the success paths are not exercised against a live project.
+- Real AI answers: no provider key is configured, so only the deterministic analyzers ran. Nothing was fabricated to look like model output.
+- Production deployment: not performed, per the request to leave deployment alone.
+- The recovered landing markup references decorative media under `/__l5e/assets-v1/…` (video, fonts, images) that is not stored in this repository; those requests 404 locally while the hero text, CTA, and layout remain visible.
+
+### D. Required configuration
+- Browser: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (public values only).
+- Server: `SUPABASE_URL`, `SUPABASE_ANON_KEY` for token verification, plus `OPENAI_API_KEY` (with optional `AI_MODEL` / `OPENAI_BASE_URL`) or `LOVABLE_API_KEY` for real generation. Optional: `CORS_ORIGINS`, `MAX_BODY_BYTES`, `STATIC_DIR`, `PORT`.
+- Database: apply `supabase/migrations/` for the owner-scoped `profiles` table.
