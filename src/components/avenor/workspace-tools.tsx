@@ -26,6 +26,12 @@ import {
 } from "@/lib/avenor-api";
 import { useAuth } from "@/lib/auth-context";
 
+// The server labels deterministic analyzers as "local"; any other value means a
+// real AI provider produced the text. Labels must never overstate that.
+function providerNote(provider: string, aiLabel: string, localLabel: string): string {
+  return provider && provider !== "local" ? aiLabel : localLabel;
+}
+
 function LiveNotice({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-7 flex items-start gap-3 rounded-lg bg-secondary p-4 text-xs leading-5 text-muted-foreground">
@@ -112,7 +118,7 @@ export function CompanyBrainTool() {
         <section aria-live="polite" className="mt-8 border-t border-border pt-7">
           <h3 className="text-sm font-semibold">Answer</h3>
           <div className="mt-4 whitespace-pre-wrap rounded-lg border border-border bg-background p-5 text-sm leading-6">{result.answer}</div>
-          <p className="mt-3 text-xs text-muted-foreground">Grounded in the supplied context only{result.provider === "gateway" ? " · AI-generated" : " · deterministic passage matching (no AI provider configured)"}. Verify decisions against your source documents.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Grounded in the supplied context only{providerNote(result.provider, " · AI-generated", " · deterministic passage matching (no AI provider configured)")}. Verify decisions against your source documents.</p>
         </section>
       )}
     </div>
@@ -160,7 +166,7 @@ export function ResearchTool() {
         <section aria-live="polite" className="mt-8 border-t border-border pt-7">
           <h3 className="text-sm font-semibold">Structured analysis</h3>
           <div className="mt-4 whitespace-pre-wrap rounded-lg border border-border bg-background p-5 text-sm leading-6">{result.analysis}</div>
-          <p className="mt-3 text-xs text-muted-foreground">Sources: {result.sources}{result.provider === "gateway" ? " · AI-generated" : " · deterministic analysis (no AI provider configured)"}.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Sources: {result.sources}{providerNote(result.provider, " · AI-generated", " · deterministic analysis (no AI provider configured)")}.</p>
         </section>
       )}
     </div>
@@ -238,7 +244,7 @@ export function FinanceTool() {
           ) : <p className="mt-4 flex items-center gap-2 rounded-lg bg-success p-4 text-sm text-success-foreground"><CheckCircle2 className="size-4" /> No potential duplicates found by the current checks.</p>}
           <h3 className="mt-8 text-sm font-semibold">Explanation</h3>
           <div className="mt-4 whitespace-pre-wrap rounded-lg border border-border bg-background p-5 text-sm leading-6">{result.explanation}</div>
-          <p className="mt-3 text-xs text-muted-foreground">{result.provider === "gateway" ? "AI-assisted explanation over deterministic checks." : "Deterministic checks (no AI provider configured)."}</p>
+          <p className="mt-3 text-xs text-muted-foreground">{providerNote(result.provider, "AI-assisted explanation over deterministic checks.", "Deterministic checks (no AI provider configured).")}</p>
         </section>
       )}
     </div>
@@ -312,7 +318,7 @@ export function EmailTool() {
           <input id="draft-subject" className="form-input" value={draft.subject} onChange={(event) => setDraft({ ...draft, subject: event.target.value })} />
           <label className="form-label mt-5" htmlFor="draft-body">Draft body</label>
           <textarea id="draft-body" className="form-textarea min-h-64" value={draft.body} onChange={(event) => setDraft({ ...draft, body: event.target.value })} />
-          <p className="mt-3 text-xs text-muted-foreground">{provider === "gateway" ? "AI-generated draft" : "Template draft (no AI provider configured)"} · never sent automatically.</p>
+          <p className="mt-3 text-xs text-muted-foreground">{providerNote(provider, "AI-generated draft", "Template draft (no AI provider configured)")} · never sent automatically.</p>
           {copyState && <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Check className="size-3.5" /> {copyState}</p>}
         </section>
       )}
@@ -382,7 +388,7 @@ export function AgentGateTool() {
                 <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">{result.decision === "review" ? "Human review required" : result.decision === "allow" ? "Allowed by policy" : "Blocked by policy"}</p>
                 <h3 className="mt-2 text-xl font-medium capitalize">{result.decision}</h3>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{result.reason}</p>
-                <p className="mt-3 text-xs text-muted-foreground">Policy simulation{result.provider === "gateway" ? " · AI-assisted evaluation" : " · deterministic rules"} · no external agent was controlled.</p>
+                <p className="mt-3 text-xs text-muted-foreground">Policy simulation{providerNote(result.provider, " · AI-assisted evaluation", " · deterministic rules")} · no external agent was controlled.</p>
               </div>
             </div>
           </div>

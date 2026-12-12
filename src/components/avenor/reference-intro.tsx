@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import referenceMarkup from "./reference-markup.html?raw";
 import referenceStyles from "./reference.css?raw";
 import referenceOverrides from "./reference-overrides.css?raw";
@@ -23,6 +24,7 @@ const scripts = scriptManifest as ReferenceScript[];
 
 export function ReferenceIntro() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -45,9 +47,9 @@ export function ReferenceIntro() {
     };
     window.addEventListener("GSAPReady", captureLenis);
 
-    // Failsafe: GSAP reveals [data-start="hidden"] about 0.3s after the scripts
-    // run. If the CDN scripts fail or stall, the whole page (including the
-    // workspace CTA) would stay invisible — reveal it statically instead.
+    // Failsafe: GSAP reveals [data-start="hidden"] shortly after the scripts run.
+    // If the CDN scripts fail or stall, the hero (and its workspace CTA) would
+    // stay invisible, so reveal it statically without removing any animation.
     const revealHidden = () => {
       root.querySelectorAll<HTMLElement>('[data-start="hidden"]').forEach((element) => {
         if (window.getComputedStyle(element).visibility !== "visible") {
@@ -56,7 +58,28 @@ export function ReferenceIntro() {
         }
       });
     };
-    const failsafeTimer = window.setTimeout(revealHidden, 5_000);
+    const failsafeTimers = [window.setTimeout(revealHidden, 1_200), window.setTimeout(revealHidden, 3_500)];
+
+    // Internal links inside the recovered markup (hero CTA, module deep links)
+    // must open the real workspace through the client router instead of a full
+    // page reload that loses the session.
+    const onDocumentClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") ?? "";
+      if (!href.startsWith("/") || href.startsWith("//")) return;
+      const [pathname, queryString = ""] = href.split("#")[0].split("?");
+      if (pathname !== "/" && pathname !== "/workspace") return;
+      event.preventDefault();
+      if (pathname === "/workspace") {
+        const tool = new URLSearchParams(queryString).get("tool") ?? undefined;
+        void navigate({ to: "/workspace", search: { tool } });
+      } else {
+        void navigate({ to: "/" });
+      }
+    };
+    root.addEventListener("click", onDocumentClick);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) root.classList.add("reference-reduced-motion");
@@ -89,12 +112,14 @@ export function ReferenceIntro() {
     }
 
     initializeReference(root).catch((error: unknown) => {
+      revealHidden();
       if (!cancelled) console.error("AVENOR reference animation initialization failed", error);
     });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(failsafeTimer);
+      failsafeTimers.forEach((timer) => window.clearTimeout(timer));
+      root.removeEventListener("click", onDocumentClick);
       window.removeEventListener("GSAPReady", captureLenis);
       lenis?.destroy();
       referenceWindow.ScrollTrigger?.getAll().forEach((trigger) => trigger.kill());
@@ -108,7 +133,7 @@ export function ReferenceIntro() {
       if (previousSite === null) html.removeAttribute("data-wf-site");
       else html.setAttribute("data-wf-site", previousSite);
     };
-  }, []);
+  }, [navigate]);
 
   return (
     <div ref={rootRef} className="reference-runtime">
