@@ -27,8 +27,9 @@
 
 ## Complete product integration and finishing
 - [x] Inspect current application, deployed API documentation, and available authentication configuration
-- [ ] Add a centralized, configurable API transport with strict JSON and error handling
-- [ ] Add an explicit connection/configuration status and retry check without replacing local tools
+- [x] Add a centralized, configurable API transport with strict JSON and error handling
+- [x] Add an explicit connection/configuration status and retry check without replacing local tools
 - [ ] Connect authentication and five live modules — blocked by absent authentication connection and unavailable API contracts
-- [ ] Test the transport, existing tool flows, entry flow, and responsive connection status
-- [ ] Update the verification report with actual results and exact remaining actions
+- [ ] Store user profiles linked to authenticated users — user requested profiles; blocked by the missing existing authentication connection
+- [x] Test the transport, existing tool flows, entry flow, and responsive connection status
+- [x] Update the verification report with actual results and exact remaining actions

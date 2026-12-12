@@ -34,3 +34,50 @@ The first response was slow; these measurements alone do not establish its cause
 - `AGENTS.md` and `roadmap.md`
 
 The workspace route, local analysis logic, and server middleware were preserved. Review the original visual-asset and GSAP licensing before commercial publication. The animation libraries still load from the original public CDN; the recovered media and fonts use project-owned asset URLs.
+
+## Product integration follow-up — 12 December 2026
+
+### A. Files changed
+- `src/lib/avenor-api.ts`: centralized GET transport and configurable API address.
+- `src/components/avenor/connection-status.tsx`: explicit unavailable/configuration state, manual health check, loading state, and retry.
+- `src/routes/workspace.tsx`: connection status, existing design-system navigation buttons, and removal of an unsafe non-null assertion.
+- `.env.example`: public API configuration and required public authentication variable names; no real credentials.
+- `src/test/avenor-api.test.ts`: 16 isolated transport/configuration tests.
+- `AGENTS.md`, `roadmap.md`, and this report.
+
+### B. Implemented
+- API defaults to `https://opspilot-ai-v2-test.onrender.com`; `VITE_API_BASE_URL` supports overrides including `http://127.0.0.1:8000` for local development.
+- Explicit HTTPS/loopback URL validation, no cookie credentials, no cached responses, bounded requests, JSON validation, and caller-supplied response validation.
+- Protected `/api/me` transport rejects missing tokens before making a request; supplied tokens attach only to that endpoint, never public health checks. This is transport support, not a completed authentication system.
+- Distinct unauthorized, permission, quota, server, malformed-response, network/CORS, and timeout errors without exposing response bodies or logging financial/company inputs.
+- Workspace visibly distinguishes existing local utilities from unavailable live services; health checking sends no company data.
+- Original landing page, assets, GSAP scripts, routes, local tools, and server middleware preserved.
+- User requested stored profiles. No duplicate authentication system or unconnected profile table was created.
+
+### C. Tests actually passed
+- 28 tests across four files: 16 API transport/configuration tests, nine existing local-tool tests, one routing test, and two reference entry-link tests. Transport tests use isolated test responses and are not live API acceptance tests.
+- Latest preview build reports `build OK`.
+- Browser: landing renders with `window.gsap` available; primary CTA opens `/workspace`.
+- Browser: actual manual health request shows a network/CORS error rather than false success.
+- Browser with supplied inputs: Company Brain reads back the example's 30-day returns passage; Research renders themes; Financial Intelligence reports one potential duplicate group; Email Drafts renders an editable subject/body; AgentGate requires human review for external communication. These are verified local utilities, not AI backend results.
+- Desktop and 390×844 mobile workspace checks: no horizontal page overflow; inspected screenshots show connection controls and readable text. No uncaught browser page errors in this flow. The expected failed API request is not a successful network check.
+
+### D. Failed or blocked tests
+- Fresh deployed checks: `/health` (0.22s), `/docs` (0.27s), `/openapi.json` (0.27s), and `/api/me` (0.23s) each returned HTTP 200 **HTML**, not JSON. Reachability alone is not API health.
+- Company Brain preflight from the preview origin returned HTTP 405 without `Access-Control-Allow-Origin` or `Access-Control-Allow-Headers`.
+- Registration, email confirmation, sign-in/out, restored sessions, profile creation, protected workspace access, valid authenticated `/api/me`, and real invalid-token handling remain unverified: no authentication integration or public authentication configuration exists in this checkout. Unit tests for missing/rejected tokens do not satisfy these live checks.
+- All five live module submissions and AI results remain blocked by unavailable endpoint contracts, authentication, and browser access. No request models or response fields were guessed, and no financial/company inputs were uploaded to the non-API service.
+- No production deployment, provider-quota check, or full production-readiness certification was performed.
+
+### E. Required configuration/deployment actions
+1. Connect the **existing** authentication project using Lovable Settings → General → External Supabase; do not paste private keys. Required generated browser configuration is `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+2. Deploy an actual FastAPI entry point in the existing backend service. The connected GitHub repository `aryanvedh07-star/opspilot-ai` has only `README.md`, `app.py`, and `requirements.txt`; inspected `app.py` is a Streamlit application and contains none of the seven requested API routes. This is not just a frontend URL typo or a CORS-only issue.
+3. In backend `requirements.txt`, add FastAPI and an ASGI server when authoring the API. Keep the existing Streamlit UI if needed; extract shared analysis logic from `app.py` into server-only functions rather than pretending Streamlit widget/session code is an HTTP API. Provide an API entry module (for example `api.py`) and configure the existing Render service to run that actual module (for example `uvicorn api:app --host 0.0.0.0 --port $PORT`, only after that module exists). No Render configuration file or deploy permissions were available; no backend deployment was changed.
+4. In that API entry module, define the real request/response models, health and account routes, verified bearer-token handling, and CORS for the actual preview/published origins. Enable the methods and headers those routes use, including `Authorization` and `Content-Type`. Do not use wildcard authenticated origins or disable token verification.
+5. Once `/openapi.json` is real JSON, connect the five existing interfaces using its models, actual multipart CSV requirements and documented file limits. Then verify each authenticated flow end-to-end. Change `VITE_API_BASE_URL` only if the actual API is deployed at a different address.
+
+### F. Backend development still required
+- The inspected backend source lacks FastAPI, `/health`, `/api/me`, and all five requested POST endpoints; these routes and their contracts must be authored in the existing backend repository or supplied from another actual API source.
+- Backend authentication must verify tokens issued by the connected authentication project and enforce access to company data.
+- Requested profiles need an owner-scoped table linked to authenticated users with deletion cascade, automatic creation at signup, and owner read/update policies. Roles belong separately if later needed; no roles or privileged permissions were invented.
+- Until those dependencies are available, the workspace intentionally remains explicitly **local and unprotected**, not an authenticated production application. Existing tools have not been removed or represented as live AI.
