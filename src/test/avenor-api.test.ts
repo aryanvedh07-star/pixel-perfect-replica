@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestApi, resolveApiBaseUrl } from "@/lib/avenor-api";
+import { apiBaseUrl } from "@/lib/supabase-client";
 
 const parse = (value: unknown) => value;
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
