@@ -7,9 +7,14 @@ export function ConnectionStatus() {
   const [checking, setChecking] = useState(false);
   const [healthy, setHealthy] = useState(false);
   const [result, setResult] = useState("");
-  let address: string;
-  try { address = configuredApiBaseUrl(); }
-  catch (error) { address = error instanceof ApiError ? error.message : "Invalid API configuration"; }
+  // The API address depends on the browser origin, so it is resolved after mount to
+  // keep the server-rendered markup identical to the hydrated client tree.
+  const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    try { setAddress(configuredApiBaseUrl()); }
+    catch (error) { setAddress(error instanceof ApiError ? error.message : "Invalid API configuration"); }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +57,7 @@ export function ConnectionStatus() {
       <details className="mt-3 text-xs text-muted-foreground">
         <summary className="w-fit cursor-pointer py-1 font-medium text-foreground">Connection details</summary>
         <dl className="mt-3 grid gap-2 leading-5">
-          <div><dt className="font-medium text-foreground">API address</dt><dd className="break-all">{address}</dd></div>
+          <div><dt className="font-medium text-foreground">API address</dt><dd className="break-all">{address || "Resolving…"}</dd></div>
           <div><dt className="font-medium text-foreground">Authentication</dt><dd>Email and password accounts. Sessions persist in this browser; sign out any time.</dd></div>
         </dl>
       </details>
