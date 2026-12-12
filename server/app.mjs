@@ -275,7 +275,10 @@ async function agentGate(config, input) {
 
 function createStaticHandler(staticDir) {
   const root = resolve(staticDir);
-  const indexFile = join(root, "index.html");
+  // The SPA build emits the client shell as _shell.html; a classic build emits index.html.
+  const shellFile = ["index.html", "_shell.html"]
+    .map((name) => join(root, name))
+    .find((file) => existsSync(file));
   return function serveStatic(request, response, pathname) {
     if (request.method !== "GET" && request.method !== "HEAD") return false;
 
@@ -283,7 +286,7 @@ function createStaticHandler(staticDir) {
     const candidate = resolve(join(root, normalize(decoded).replace(/^(\.\.[/\\])+/, "")));
     const insideRoot = candidate === root || candidate.startsWith(root + sep);
     let file = insideRoot && existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
-    if (!file && existsSync(indexFile)) file = indexFile; // SPA deep-link fallback
+    if (!file) file = shellFile ?? null; // SPA deep-link fallback
     if (!file) return false;
 
     const extension = extname(file).toLowerCase();
