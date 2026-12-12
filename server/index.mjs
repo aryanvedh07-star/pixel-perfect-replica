@@ -5,16 +5,19 @@ import { createApp } from "./app.mjs";
 import { readConfig } from "./config.mjs";
 
 const STATIC_CANDIDATES = [join("dist", "client"), "dist", join("dist", "public"), ".output/public"];
-// The SPA build emits the client shell as _shell.html; a classic build emits index.html.
+// A client-only build emits index.html/_shell.html; an SSR build emits hashed assets
+// that the server-rendered HTML references.
 const INDEX_FILES = ["index.html", "_shell.html"];
 
-function hasIndex(dir) {
-  return INDEX_FILES.some((file) => existsSync(join(dir, file)));
+function isClientBuild(dir) {
+  if (!existsSync(dir)) return false;
+  if (INDEX_FILES.some((file) => existsSync(join(dir, file)))) return true;
+  return existsSync(join(dir, "assets"));
 }
 
 function resolveStaticDir(env = process.env) {
   if (env.STATIC_DIR) return env.STATIC_DIR;
-  return STATIC_CANDIDATES.map((candidate) => join(process.cwd(), candidate)).find(hasIndex) ?? null;
+  return STATIC_CANDIDATES.map((candidate) => join(process.cwd(), candidate)).find(isClientBuild) ?? null;
 }
 
 export function startServer(overrides = {}) {
