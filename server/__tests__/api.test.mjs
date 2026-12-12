@@ -46,7 +46,7 @@ before(async () => {
   const app = createApp(config, { fetchImpl: fetchStub, staticDir });
   const { createServer } = await import("node:http");
   const server = createServer(app);
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(0, "0.0.0.0", resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
   close = () => new Promise((resolve) => server.close(resolve));
 });
@@ -113,7 +113,7 @@ describe("authentication", () => {
     const { createServer } = await import("node:http");
     const app = createApp({ ...config, authConfigured: false, supabaseUrl: "", supabaseAnonKey: "" }, { fetchImpl: fetchStub });
     const server = createServer(app);
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    await new Promise((resolve) => server.listen(0, "0.0.0.0", resolve));
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api/me`, {
       headers: { Authorization: `Bearer ${VALID_TOKEN}` },
     });
