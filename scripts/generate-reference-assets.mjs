@@ -197,10 +197,34 @@ function frame(w, h, a, b, angle) {
 /** Shadows: soft dark shapes that the markup blends with multiply. */
 function shadowOf(name, w, h) {
   const wide = name.includes("headphones") || name.includes("watch");
-  return blobs(w, h, [
-    { cx: 0.5, cy: wide ? 0.78 : 0.84, rx: wide ? 0.34 : 0.3, ry: wide ? 0.14 : 0.1, color: "#000000", blur: 46, opacity: 0.55 },
-  ]);
+  return [
+    blobs(w, h, [
+      { cx: 0.5, cy: wide ? 0.78 : 0.84, rx: wide ? 0.34 : 0.3, ry: wide ? 0.14 : 0.1, color: "#000000", blur: 46, opacity: 0.55 },
+    ]),
+  ];
 }
+
+// Each shadow asset keeps the aspect of the object it sits under.
+const SHADOW_SIZES = {
+  "can-shadow": [520, 760],
+  "chair-shadow": [560, 780],
+  "face-5-shadow": [620, 620],
+  "headphones-shadows": [620, 620],
+  "socks-shadow": [560, 760],
+  "tomato-shadow": [600, 600],
+  "watch-shadow": [600, 600],
+};
+
+for (const [name, [w, h]] of Object.entries(SHADOW_SIZES)) {
+  RECIPES[name] = () => shadowOf(name, w, h);
+}
+
+// The second sock in the pair: same silhouette, swapped palette.
+RECIPES["socks-2"] = (w = 560, h = 760) => [
+  shapes(w, h, `roundrectangle ${w * 0.16},${h * 0.1} ${w * 0.5},${h * 0.9} ${w * 0.12},${w * 0.12}`, TEAL),
+  shapes(w, h, `roundrectangle ${w * 0.48},${h * 0.2} ${w * 0.84},${h * 0.92} ${w * 0.12},${w * 0.12}`, ORANGE),
+  blobs(w, h, [{ cx: 0.7, cy: 0.34, rx: 0.1, ry: 0.16, color: "#ffffff", blur: 26, opacity: 0.45 }]),
+];
 
 function fontDownload(url, target) {
   if (existsSync(target) && !FORCE) return "exists";
