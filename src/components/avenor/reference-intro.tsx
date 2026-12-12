@@ -35,11 +35,6 @@ export function ReferenceIntro() {
     const content = contentRef.current;
     if (!root || !content) return;
 
-    // The recovered reference markup is injected after mount instead of during
-    // render. Rendering it on the server produced hydration mismatches, and its
-    // embedded inline scripts must not run twice.
-    if (!content.childElementCount) content.innerHTML = referenceMarkup;
-
     let cancelled = false;
     let lenis: LenisInstance | undefined;
     const referenceWindow = window as ReferenceWindow;
@@ -129,13 +124,24 @@ export function ReferenceIntro() {
       }
     }
 
-    initializeReference(root).catch((error: unknown) => {
-      revealHidden();
-      if (!cancelled) console.error("AVENOR reference animation initialization failed", error);
-    });
+    // The recovered reference markup is injected after hydration has committed
+    // instead of during render: rendering it on the server produced hydration
+    // mismatches, and mutating the tree mid-hydration does the same. The deferral
+    // keeps React's tree authoritative while the markup (and its animations) load.
+    const mountTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      const target = contentRef.current;
+      if (!target) return;
+      if (!target.childElementCount) target.innerHTML = referenceMarkup;
+      initializeReference(target).catch((error: unknown) => {
+        revealHidden();
+        if (!cancelled) console.error("AVENOR reference animation initialization failed", error);
+      });
+    }, 0);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(mountTimer);
       failsafeTimers.forEach((timer) => window.clearTimeout(timer));
       root.removeEventListener("click", onDocumentClick);
       window.removeEventListener("GSAPReady", captureLenis);
