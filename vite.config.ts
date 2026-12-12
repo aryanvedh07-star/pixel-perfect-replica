@@ -12,7 +12,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   // server/index.mjs serves the API and the rendered pages from one Node process,
   // so the build targets a Node server instead of a Cloudflare Worker.
-  nitro: { preset: "node-server" },
+  nitro: false,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
