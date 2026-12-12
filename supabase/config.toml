@@ -1,0 +1,2 @@
+[functions.avenor-api]
+verify_jwt = false
