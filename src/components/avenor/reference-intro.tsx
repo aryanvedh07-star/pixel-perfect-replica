@@ -22,6 +22,9 @@ interface ReferenceWindow extends Window {
 
 const scripts = scriptManifest as ReferenceScript[];
 
+// Module deep links that the workspace route accepts as ?tool=…
+const WORKSPACE_TOOLS = ["brain", "research", "finance", "email", "gate"] as const;
+
 export function ReferenceIntro() {
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -69,11 +72,13 @@ export function ReferenceIntro() {
       if (!anchor) return;
       const href = anchor.getAttribute("href") ?? "";
       if (!href.startsWith("/") || href.startsWith("//")) return;
-      const [pathname, queryString = ""] = href.split("#")[0].split("?");
+      const [pathAndQuery = ""] = href.split("#");
+      const [pathname = "", queryString = ""] = pathAndQuery.split("?");
       if (pathname !== "/" && pathname !== "/workspace") return;
       event.preventDefault();
       if (pathname === "/workspace") {
-        const tool = new URLSearchParams(queryString).get("tool") ?? undefined;
+        const requested = new URLSearchParams(queryString).get("tool");
+        const tool = WORKSPACE_TOOLS.find((value) => value === requested);
         void navigate({ to: "/workspace", search: { tool } });
       } else {
         void navigate({ to: "/" });

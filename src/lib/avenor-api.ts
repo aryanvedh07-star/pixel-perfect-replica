@@ -62,7 +62,7 @@ export async function requestApi<T>(path: ApiPath, options: RequestOptions<T>): 
     const response = await fetch(`${baseUrl}${path}`, {
       method: options.body !== undefined ? "POST" : "GET",
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       signal: controller.signal,
       credentials: "omit",
       redirect: "error",
