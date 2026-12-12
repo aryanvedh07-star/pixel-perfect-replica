@@ -1,5 +1,6 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { bearerToken, loadProfile, verifyAccessToken, AuthError } from "./auth.mjs";
 import { AiError, generateText, providerLabel } from "./ai.mjs";
 import {
@@ -275,19 +276,14 @@ async function agentGate(config, input) {
 
 function createStaticHandler(staticDir) {
   const root = resolve(staticDir);
-  // The SPA build emits the client shell as _shell.html; a classic build emits index.html.
-  const shellFile = ["index.html", "_shell.html"]
-    .map((name) => join(root, name))
-    .find((file) => existsSync(file));
   return function serveStatic(request, response, pathname) {
     if (request.method !== "GET" && request.method !== "HEAD") return false;
 
     const decoded = decodeURIComponent(pathname);
     const candidate = resolve(join(root, normalize(decoded).replace(/^(\.\.[/\\])+/, "")));
     const insideRoot = candidate === root || candidate.startsWith(root + sep);
-    let file = insideRoot && existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
-    if (!file) file = shellFile ?? null; // SPA deep-link fallback
-    if (!file) return false;
+    if (!insideRoot || !existsSync(candidate) || !statSync(candidate).isFile()) return false;
+    const file = candidate;
 
     const extension = extname(file).toLowerCase();
     const immutable = file.includes(`${sep}assets${sep}`);
@@ -308,12 +304,63 @@ function createStaticHandler(staticDir) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Server-rendered pages                                               */
+/* ------------------------------------------------------------------ */
+
+// Pages are rendered by the built TanStack Start entry (dist/server/server.js) so the
+// HTML the browser receives already contains the markup it hydrates. Rendering on
+// demand avoids shipping a client-only shell, which React cannot hydrate.
+const SSR_CANDIDATES = [join("dist", "server", "server.js"), join("dist", "server", "index.js")];
+
+function createSsrRenderer() {
+  let rendererPromise;
+
+  async function loadRenderer() {
+    for (const candidate of SSR_CANDIDATES) {
+      const file = resolve(process.cwd(), candidate);
+      if (!existsSync(file)) continue;
+      const module = await import(pathToFileURL(file).href);
+      const entry = module.default ?? module;
+      if (typeof entry?.fetch === "function") return entry.fetch.bind(entry);
+    }
+    return null;
+  }
+
+  return async function renderPage(request, response, url) {
+    if (request.method !== "GET" && request.method !== "HEAD") return false;
+    rendererPromise ??= loadRenderer();
+    const render = await rendererPromise;
+    if (!render) return false;
+
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(request.headers)) {
+      if (Array.isArray(value)) value.forEach((item) => headers.append(key, item));
+      else if (typeof value === "string") headers.set(key, value);
+    }
+
+    const webRequest = new Request(url, { method: request.method, headers });
+    const webResponse = await render(webRequest, process.env, {});
+
+    response.statusCode = webResponse.status;
+    webResponse.headers.forEach((value, key) => {
+      if (key.toLowerCase() === "transfer-encoding") return;
+      response.setHeader(key, value);
+    });
+    const body = Buffer.from(await webResponse.arrayBuffer());
+    if (request.method === "HEAD") response.end();
+    else response.end(body);
+    return true;
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Application                                                         */
 /* ------------------------------------------------------------------ */
 
 export function createApp(config, options = {}) {
   const fetchImpl = options.fetchImpl ?? fetch;
   const serveStatic = options.staticDir ? createStaticHandler(options.staticDir) : null;
+  const renderPage = createSsrRenderer();
   const allowedOrigins = new Set(config.corsOrigins);
 
   async function authenticate(request) {
@@ -358,6 +405,7 @@ export function createApp(config, options = {}) {
       const isApi = pathname.startsWith("/api/");
       if (!isApi) {
         if (serveStatic && serveStatic(request, response, pathname)) return;
+        if (await renderPage(request, response, url)) return;
         throw new HttpError(404, "Not found.");
       }
 
