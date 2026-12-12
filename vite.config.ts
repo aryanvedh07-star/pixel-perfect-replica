@@ -10,14 +10,12 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
-  // The AVENOR API server (server/index.mjs) serves the built client and the API
-  // from one Node process, so the client is built as a static SPA bundle instead
-  // of a Cloudflare Worker SSR target.
+  // server/index.mjs serves the API and the rendered pages from one Node process,
+  // so the build targets a Node server instead of a Cloudflare Worker.
   nitro: { preset: "node-server" },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
-    spa: { enabled: true, maskPath: "/" },
   },
 });
