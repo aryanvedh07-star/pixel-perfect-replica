@@ -67,3 +67,24 @@ Server configuration (never committed): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
 - Only the anon key is in browser code; the service role key and AI key stay server-side.
 - Company inputs are validated, size-bounded (500 KB), and never persisted.
 - Database errors are never surfaced raw to the UI.
+
+## Deployment (branch `appjet`)
+
+Live at **https://v748dd1wps.dev.onappjet.com** — build
+`build-1797058164640-76d976db`. The Alpine image builds the client and SSR bundles and
+runs `node server/index.mjs` on `0.0.0.0:$PORT` as a non-root user, so one process serves
+the API and the rendered app (no separate API host or CORS origin needed).
+
+Verified live: `/health` returns JSON with `auth.configured` and `ai.configured` flags;
+`/` and `/workspace?tool=…` render server-side; the workspace reports the API as
+connected and deep links select their module.
+
+Still required for full functionality:
+
+1. **Authentication** — connect Supabase (Settings → Supabase) or set
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+   then apply `supabase/migrations/`. Until then the workspace shows its sign-in gate with
+   the exact missing-variable message and module requests return 503 instead of fake data.
+2. **Real AI generation** — set `OPENAI_API_KEY` (optional `AI_MODEL`, `OPENAI_BASE_URL`)
+   or `LOVABLE_API_KEY`. Without a key the deterministic analyzers run and every response
+   labels its `provider`, so results are never presented as model output.
