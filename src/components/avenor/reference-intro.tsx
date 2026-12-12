@@ -27,11 +27,18 @@ const WORKSPACE_TOOLS = ["brain", "research", "finance", "email", "gate"] as con
 
 export function ReferenceIntro() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const content = contentRef.current;
+    if (!root || !content) return;
+
+    // The recovered reference markup is injected after mount instead of during
+    // render. Rendering it on the server produced hydration mismatches, and its
+    // embedded inline scripts must not run twice.
+    if (!content.childElementCount) content.innerHTML = referenceMarkup;
 
     let cancelled = false;
     let lenis: LenisInstance | undefined;
@@ -102,6 +109,10 @@ export function ReferenceIntro() {
         }
 
         if (source) {
+          // A CDN library only has to be fetched and executed once per document;
+          // re-appending it after a route remount would re-run its top level code.
+          if (document.querySelector(`script[data-avenor-anim="${source}"]`)) continue;
+          script.dataset.avenorAnim = source;
           await new Promise<void>((resolve, reject) => {
             script.src = source;
             script.async = false;
@@ -110,7 +121,9 @@ export function ReferenceIntro() {
             container.appendChild(script);
           });
         } else {
-          script.textContent = entry.text;
+          // Wrapping the inline bootstrap keeps its declarations function-scoped,
+          // so a remount cannot fail with "Identifier … has already been declared".
+          script.textContent = `(function(){try{\n${entry.text}\n}catch(error){console.warn("AVENOR reference animation warning", error);}})();`;
           container.appendChild(script);
         }
       }
@@ -143,7 +156,7 @@ export function ReferenceIntro() {
   return (
     <div ref={rootRef} className="reference-runtime">
       <style>{referenceStyles + referenceOverrides}</style>
-      <div dangerouslySetInnerHTML={{ __html: referenceMarkup }} />
+      <div ref={contentRef} className="reference-content" />
     </div>
   );
 }
