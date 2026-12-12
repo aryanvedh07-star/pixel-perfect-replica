@@ -280,9 +280,14 @@ describe("http surface", () => {
     assert.equal(status, 405);
   });
 
-  test("serves the built client shell for deep links", async () => {
+  test("serves server-rendered markup for deep links", async () => {
     const response = await fetch(`${baseUrl}/workspace?tool=research`);
     assert.equal(response.status, 200);
-    assert.match(await response.text(), /workspace shell/);
+    assert.match(response.headers.get("content-type") ?? "", /text\/html/);
+    const html = await response.text();
+    // The page is rendered by the SSR entry, so the module heading is present in
+    // the HTML rather than injected later by a client-only shell.
+    assert.match(html, /AVENOR workspace/);
+    assert.match(html, />Research</);
   });
 });
