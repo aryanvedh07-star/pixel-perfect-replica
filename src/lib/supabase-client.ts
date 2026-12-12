@@ -2,8 +2,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // Only browser-safe, public values belong here. The service-role key and every
 // AI provider credential stay on the AVENOR API server (see server/config.mjs).
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? "";
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? "";
+const supabaseUrl = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.trim() ?? "";
+const supabaseAnonKey = (import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined)?.trim() ?? "";
 
 export const supabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
@@ -28,7 +28,7 @@ export const supabase: SupabaseClient | null = supabaseConfigured
  * production default; local development sets VITE_AVENOR_API_URL explicitly.
  */
 export function apiBaseUrlFromEnv(): string {
-  const configured = (import.meta.env.VITE_AVENOR_API_URL as string | undefined)?.trim();
+  const configured = (import.meta.env["VITE_AVENOR_API_URL"] as string | undefined)?.trim();
   if (configured) return configured;
   if (typeof window !== "undefined" && window.location?.origin) return window.location.origin;
   return "";
