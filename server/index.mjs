@@ -4,11 +4,17 @@ import { join } from "node:path";
 import { createApp } from "./app.mjs";
 import { readConfig } from "./config.mjs";
 
-const STATIC_CANDIDATES = ["dist", join("dist", "client"), ".output/public"];
+const STATIC_CANDIDATES = [join("dist", "client"), "dist", join("dist", "public"), ".output/public"];
+// The SPA build emits the client shell as _shell.html; a classic build emits index.html.
+const INDEX_FILES = ["index.html", "_shell.html"];
+
+function hasIndex(dir) {
+  return INDEX_FILES.some((file) => existsSync(join(dir, file)));
+}
 
 function resolveStaticDir(env = process.env) {
   if (env.STATIC_DIR) return env.STATIC_DIR;
-  return STATIC_CANDIDATES.find((candidate) => existsSync(join(process.cwd(), candidate, "index.html"))) ?? null;
+  return STATIC_CANDIDATES.map((candidate) => join(process.cwd(), candidate)).find(hasIndex) ?? null;
 }
 
 export function startServer(overrides = {}) {
