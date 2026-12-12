@@ -45,6 +45,19 @@ export function ReferenceIntro() {
     };
     window.addEventListener("GSAPReady", captureLenis);
 
+    // Failsafe: GSAP reveals [data-start="hidden"] about 0.3s after the scripts
+    // run. If the CDN scripts fail or stall, the whole page (including the
+    // workspace CTA) would stay invisible — reveal it statically instead.
+    const revealHidden = () => {
+      root.querySelectorAll<HTMLElement>('[data-start="hidden"]').forEach((element) => {
+        if (window.getComputedStyle(element).visibility !== "visible") {
+          element.style.visibility = "visible";
+          element.style.opacity = "1";
+        }
+      });
+    };
+    const failsafeTimer = window.setTimeout(revealHidden, 5_000);
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) root.classList.add("reference-reduced-motion");
 
@@ -81,6 +94,7 @@ export function ReferenceIntro() {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(failsafeTimer);
       window.removeEventListener("GSAPReady", captureLenis);
       lenis?.destroy();
       referenceWindow.ScrollTrigger?.getAll().forEach((trigger) => trigger.kill());
