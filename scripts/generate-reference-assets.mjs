@@ -53,15 +53,9 @@ function gradient(w, h, from, to, angle = 90) {
   return out;
 }
 
-/** Transparent layer with soft blurred blobs. */
+/** Transparent layer with soft blurred blobs, each with its own fill, blur and opacity. */
 function blobs(w, h, list) {
-  const out = tmp(`blobs-${w}x${h}`);
-  const draw = list
-    .map((b) => `ellipse ${Math.round(b.cx * w)},${Math.round(b.cy * h)} ${Math.round(b.rx * w)},${Math.round(b.ry * h)} 0,360`)
-    .join(" ");
-  const colors = list.map((b) => `-fill "${b.color}" -draw "${draw}"`).join(" ");
-  void colors;
-  // Draw each blob separately so each can carry its own fill and blur radius.
+  if (!list.length) return tmp("empty");
   const layers = list.map((b) => {
     const layer = tmp("blob");
     im([
@@ -69,22 +63,22 @@ function blobs(w, h, list) {
       "-fill", b.color,
       "-draw", `ellipse ${Math.round(b.cx * w)},${Math.round(b.cy * h)} ${Math.round(b.rx * w)},${Math.round(b.ry * h)} 0,360`,
       "-blur", `0x${b.blur ?? 40}`,
-      ...(b.opacity ? ["-alpha", "set", "-channel", "A", "-evaluate", "multiply", String(b.opacity), "+channel"] : []),
-      layer_out(layer),
+      ...(b.opacity === undefined ? [] : ["-channel", "A", "-evaluate", "multiply", String(b.opacity), "+channel"]),
+      layer,
     ]);
     return layer;
   });
-  if (!layers.length) return gradient(w, h, "none", "none", 0);
-  const args = [layers[0]];
-  for (const layer of layers.slice(1)) args.push(layer);
-  args.push("-compose", "over", "-composite", out);
-  im(args);
+  const out = tmp(`blobs-${w}x${h}`);
+  im(stack(layers, out));
   return out;
 }
 
-// `im()` needs the output path as its final argument; this helper keeps the intent obvious.
-function layer_out(path) {
-  return path;
+/** `convert` needs one -composite per additional layer, in order. */
+function stack(layers, output, extra = []) {
+  const args = [layers[0]];
+  for (const layer of layers.slice(1)) args.push(layer, "-compose", "over", "-composite");
+  args.push(...extra, output);
+  return args;
 }
 
 /** Transparent layer built from ImageMagick draw primitives. */
@@ -95,22 +89,14 @@ function shapes(w, h, draw, fill = DARK, extra = []) {
 }
 
 function composite(w, h, layers, output) {
-  const args = [...layers];
-  if (layers.length > 1) args.push("-compose", "over", "-composite");
-  args.push("-quality", "60", output);
-  im(args);
+  void w;
+  void h;
+  im(stack(layers, output, ["-quality", "60"]));
 }
 
 function writeAvif(output, layers, w, h) {
   mkdirSync(dirname(output), { recursive: true });
   composite(w, h, layers, output);
-}
-
-/** Grain + vignette pass to keep flat gradients from looking like dead placeholders. */
-function finish(base, w, h) {
-  const vignette = tmp("vignette");
-  im(["-size", `${w}x${h}`, "xc:none", "-fill", "none", "-draw", `rectangle 0,0 ${w - 1},${h - 1}`, "-blur", "0x40", vignette]);
-  return [base];
 }
 
 const RECIPES = {
@@ -267,7 +253,7 @@ function main() {
       im([...RECIPES["running.mp4"](), "-quality", "70", frame]);
       execFileSync("ffmpeg", [
         "-y", "-loop", "1", "-i", frame,
-        "-vf", "scale=720:900,format=yuv420p,zoompan=z='min(zoom+0.0006,1.15)':d=1:s=720x900:fps=24",
+        "-vf", "scale=1440:1800,zoompan=z='min(zoom+0.0008,1.15)':d=96:s=720x900:fps=24,format=yuv420p",
         "-t", "4", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-movflags", "+faststart", "-an", target,
       ], { stdio: ["ignore", "ignore", "pipe"] });
       report.push(`${filename}: generated ${statSync(target).size} bytes`);
